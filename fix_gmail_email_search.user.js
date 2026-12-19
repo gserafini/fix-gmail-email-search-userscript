@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Fix Gmail Email Search
 // @namespace    https://github.com/gserafini/fix-gmail-email-search-userscript/
-// @version      1.5.1
+// @version      1.5.2
 // @description  Improved version of the old "Emails" quick search functionality in Gmail, one click to view all emails you've sent or received from any address
 // @author       Gabriel Serafini
 // @license      MIT
@@ -17,6 +17,7 @@
 // ==/UserScript==
 
 // Changelog:
+// v1.5.2 - Restore the original grouped from: or to: email search.
 // v1.5.1 - Bug fix: Fixed @match directive for contacts.google.com to support
 //          Google Workspace accounts with /u/1/ paths (hovercards now work on all accounts)
 // v1.5.0 - Major rewrite: Removed jQuery dependency, now uses pure vanilla JavaScript
@@ -90,15 +91,36 @@
             var inEditable = link.closest('div[contenteditable="true"]');
             if (!inEditable && !hasIcon(link)) {
                 var href = link.getAttribute('href');
-                var emailAddr = href.replace('mailto:', '');
-                var mailtoIcon = createEmailSearchIcon(emailAddr);
-                link.parentNode.insertBefore(mailtoIcon, link);
+                var emailAddr = href.slice('mailto:'.length).split('?')[0];
+                try {
+                    emailAddr = decodeURIComponent(emailAddr);
+                } catch (error) {
+                    // Keep the original address if the link contains invalid URL encoding.
+                }
+                if (emailAddr) {
+                    var mailtoIcon = createEmailSearchIcon(emailAddr);
+                    link.parentNode.insertBefore(mailtoIcon, link);
+                }
             }
         }
     }
 
     // Poll periodically for newly created elements
     setInterval(insertEmailSearchIcons, 300);
+
+    // Search contacts using Gmail's original sender/recipient query.
+    function searchForEmail(email) {
+        if (typeof email !== 'string' || !email.trim()) return;
+
+        email = email.trim();
+        var searchInput = document.querySelector('input[name="q"]');
+        var searchButton = document.querySelector('button[aria-label="Search mail"]');
+
+        if (searchInput && searchButton) {
+            searchInput.value = '(from:' + email + ' OR to:' + email + ')';
+            searchButton.click();
+        }
+    }
 
     // Handle click events using event delegation
     document.addEventListener('click', function(event) {
@@ -114,13 +136,7 @@
 
         if (window.self === window.top) {
             // Main window - perform search
-            var searchInput = document.querySelector('input[name="q"]');
-            var searchButton = document.querySelector('button[aria-label="Search mail"]');
-
-            if (searchInput && searchButton) {
-                searchInput.value = email;
-                searchButton.click();
-            }
+            searchForEmail(email);
         } else {
             // Iframe (hovercard) - send message to parent
             window.parent.postMessage('searchForEmail=' + email, '*');
@@ -132,16 +148,8 @@
         window.addEventListener('message', function(event) {
             if (event.origin === 'https://contacts.google.com' &&
                 typeof event.data === 'string' &&
-                event.data.indexOf('searchForEmail=') !== -1) {
-
-                var email = event.data.replace('searchForEmail=', '');
-                var searchInput = document.querySelector('input[name="q"]');
-                var searchButton = document.querySelector('button[aria-label="Search mail"]');
-
-                if (searchInput && searchButton) {
-                    searchInput.value = email;
-                    searchButton.click();
-                }
+                event.data.indexOf('searchForEmail=') === 0) {
+                searchForEmail(event.data.slice('searchForEmail='.length));
             }
         });
     }

@@ -55,7 +55,13 @@ The script will automatically update when new versions are released.
 
 ## What's New
 
-### v1.5.1 (Latest)
+### v1.5.2 (Latest)
+
+- Restore Gmail's original sender-or-recipient search using `(from:email@example.com OR to:email@example.com)` for both message and hovercard icons.
+- Group the search so additional filters can be added to it.
+- Exclude mailto link parameters, such as a preset subject, from the address.
+
+### v1.5.1
 
 - Fixed Google Workspace account support (e.g., `/mail/u/1/` URLs)
 - Contact hovercards now work on all account types

@@ -4,7 +4,7 @@
   "description": "This is a Greasemonky userscript to fix missing \"Emails\" search in Gmail.  It works as of 20 March 2019 (Gmail's markup likely will change over time.)",
   "main": "fix_gmail_email_search.user.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test test/search-query.test.cjs"
   },
   "repository": {
     "type": "git",

@@ -39,7 +39,7 @@ that contact.
 
 - Icons appear next to sender/recipient names
 - Icons have hover effect (color changes from #600 to #f00)
-- Clicking icon populates search box and triggers search
+- Clicking icon populates search box with `(from:email@example.com OR to:email@example.com)` and triggers search in both the main window and contact hovercards. Run `npm test` for the query regression tests.
 - Icons appear on newly loaded emails (when scrolling/navigating)
 - No duplicate icons on same email address
 
@@ -63,7 +63,7 @@ setInterval (300ms)
 Event delegation (document.addEventListener)
   └─> Click on .email_search_icon (or its children)
       └─> Get email from icon's email attribute
-          └─> Set search input value: input[name="q"]
+          └─> Set grouped from: OR to: query in input[name="q"]
               └─> Trigger search: click button[aria-label="Search mail"]
 ```
 
