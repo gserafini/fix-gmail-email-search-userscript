@@ -9,8 +9,8 @@ code in this repository.
 
 This is a **Greasemonkey/Tampermonkey userscript** that restores Gmail's
 missing "Emails" search functionality by adding search icons next to email
-addresses. When clicked, the icon instantly searches for all emails to/from
-that contact.
+addresses. When clicked, the icon searches for all mentions of the address
+by default. Users can select a narrower sender/recipient search.
 
 **Key Facts:**
 
@@ -39,7 +39,8 @@ that contact.
 
 - Icons appear next to sender/recipient names
 - Icons have hover effect (color changes from #600 to #f00)
-- Clicking icon populates search box with `(from:email@example.com OR to:email@example.com)` and triggers search in both the main window and contact hovercards. Run `npm test` for the query regression tests.
+- Clicking an icon populates the search box with the plain address by default. The optional correspondence mode uses `(from:email@example.com OR to:email@example.com)`. Check both modes in the main window and contact hovercards. Run `npm test` for the query regression tests.
+- Right-click or Shift-click an icon to open search options. Verify Save, Cancel, switching modes and persistence across reload. The top Gmail window stores only the mode in its local storage so hovercards use the same setting.
 - Icons appear on newly loaded emails (when scrolling/navigating)
 - No duplicate icons on same email address
 
@@ -63,7 +64,7 @@ setInterval (300ms)
 Event delegation (document.addEventListener)
   └─> Click on .email_search_icon (or its children)
       └─> Get email from icon's email attribute
-          └─> Set grouped from: OR to: query in input[name="q"]
+          └─> Set plain address or grouped from: OR to: query in input[name="q"] according to the saved mode
               └─> Trigger search: click button[aria-label="Search mail"]
 ```
 
