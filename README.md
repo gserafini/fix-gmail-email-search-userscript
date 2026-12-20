@@ -11,7 +11,7 @@ This userscript restores — and improves — Gmail’s missing “**Emails**”
 In the past, Gmail let you hover over a contact’s name, wait for the hover card, and click “Emails” to see every message you’d exchanged. That option is gone — but this script brings it back, faster and better.
 
 With this script installed, a **search icon** appears next to every contact’s name or email address.
-Click the icon to instantly search for all emails **to or from that contact** — no waiting, no copy/paste, no menus.
+Click the icon to instantly search for all emails mentioning that address, including messages to or from that contact.
 
 The icons appear:
 
@@ -53,9 +53,24 @@ contact.
 
 The script will automatically update when new versions are released.
 
+## Search options
+
+Right-click or Shift-click any added search icon and choose a mode:
+
+- **All mentions (default)** searches the email address, including mentions in message bodies.
+- **From or to this address only** uses `(from:email@example.com OR to:email@example.com)` to search sender and recipient fields. The parentheses let you add other Gmail search filters to the query.
+
+Click **Save**. Your choice applies to message and hovercard icons and is remembered in your browser. Open the same options to switch back. No change to the userscript's permissions is required.
+
 ## What's New
 
-### v1.5.2 (Latest)
+### v1.6.0 (Latest)
+
+- Restore the broad address search as the default, including mentions in message bodies.
+- Add remembered search options for both message and hovercard icons.
+- Open the options with a right-click or Shift-click. Keyboard users can focus an icon and press Shift+Enter.
+
+### v1.5.2
 
 - Restore Gmail's original sender-or-recipient search using `(from:email@example.com OR to:email@example.com)` for both message and hovercard icons.
 - Group the search so additional filters can be added to it.

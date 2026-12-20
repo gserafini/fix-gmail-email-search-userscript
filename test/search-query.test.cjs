@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'fix_gmail_email_search.user.js'), 'utf8');
 
-function loadUserscript(isTop = true) {
+function loadUserscript(isTop = true, searchMode = null, storageBlocked = false) {
     const listeners = {};
     const input = { value: '' };
     const searches = [];
@@ -26,6 +26,13 @@ function loadUserscript(isTop = true) {
         },
     };
     const window = {
+        localStorage: {
+            getItem(key) {
+                assert.equal(key, 'fix-gmail-email-search:mode');
+                if (storageBlocked) throw new Error('Storage unavailable');
+                return searchMode;
+            },
+        },
         addEventListener(event, listener) {
             listeners[event] = listener;
         },
@@ -43,6 +50,7 @@ function loadUserscript(isTop = true) {
         listeners.click({
             target: { closest: () => ({ getAttribute: () => email }) },
             stopPropagation() {},
+            preventDefault() {},
         });
     };
     const receive = (message, origin = 'https://contacts.google.com') => {
@@ -51,23 +59,39 @@ function loadUserscript(isTop = true) {
     return { click, receive, searches, messages };
 }
 
-test('clicking a message icon searches from or to that exact address', () => {
+test('message icon searches all mentions by default', () => {
     const main = loadUserscript();
+    main.click('person+mix@example.invalid');
+    assert.deepEqual(main.searches, ['person+mix@example.invalid']);
+});
+
+test('saved correspondence mode uses the grouped sender-or-recipient query', () => {
+    const main = loadUserscript(true, 'correspondence');
     main.click('person+mix@example.invalid');
     assert.deepEqual(main.searches, [
         '(from:person+mix@example.invalid OR to:person+mix@example.invalid)',
     ]);
 });
 
-test('clicking a Workspace hovercard reaches the same grouped query', () => {
-    const frame = loadUserscript(false);
-    const main = loadUserscript();
+test('Workspace hovercard uses the parent Gmail search preference', () => {
+    const frame = loadUserscript(false, 'correspondence');
+    const broad = loadUserscript();
+    const narrow = loadUserscript(true, 'correspondence');
     frame.click('contact@example.invalid');
     assert.equal(frame.messages.length, 1);
-    main.receive(frame.messages[0].message);
-    assert.deepEqual(main.searches, [
+    broad.receive(frame.messages[0].message);
+    narrow.receive(frame.messages[0].message);
+    assert.deepEqual(broad.searches, ['contact@example.invalid']);
+    assert.deepEqual(narrow.searches, [
         '(from:contact@example.invalid OR to:contact@example.invalid)',
     ]);
+});
+
+test('invalid or unavailable stored preferences keep the broad default', () => {
+    for (const main of [loadUserscript(true, 'unknown'), loadUserscript(true, null, true)]) {
+        main.click('contact@example.invalid');
+        assert.deepEqual(main.searches, ['contact@example.invalid']);
+    }
 });
 
 test('ignores messages from origins other than the Gmail contact frame', () => {
